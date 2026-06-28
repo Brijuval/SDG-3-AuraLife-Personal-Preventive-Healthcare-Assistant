@@ -1,0 +1,103 @@
+{% extends 'auralife/base.html' %}
+{% load static %}
+
+{% block title %}AuraLife – Zen Zone Meditation & Soundscape{% endblock %}
+
+{% block page_title %}Zen Zone{% endblock %}
+{% block page_subtitle %}Relieve mental tension, regulate heart rate, and restore cortisol levels{% endblock %}
+
+{% block content %}
+<div class="zen-grid">
+    
+    <!-- Left Panel: Guided Breathing Coach -->
+    <div class="glass-panel breathing-coach-card text-center">
+        <h3>Guided Breathing Coach</h3>
+        <p class="small text-muted mb-4">Deep breathing activates the vagus nerve to decrease physical stress responses. Follow the cycle.</p>
+        
+        <div class="breathing-circle-wrapper">
+            <div id="breathing-bubble" class="breathing-bubble"></div>
+            <div class="breathing-label-container">
+                <span id="breathing-action" class="breathing-action">Prepare</span>
+                <span id="breathing-timer" class="breathing-timer">4s</span>
+            </div>
+        </div>
+
+        <div class="breathing-controls mt-4">
+            <div class="cycle-presets mb-3">
+                <button class="btn btn-sm btn-glass active" data-cycle="box">Box Breathing (4-4-4-4)</button>
+                <button class="btn btn-sm btn-glass" data-cycle="relax">Deep Sleep (4-7-8)</button>
+                <button class="btn btn-sm btn-glass" data-cycle="equal">Coherent Focus (5-5)</button>
+            </div>
+            <button id="btn-breathing-control" class="btn btn-primary">Start Exercise</button>
+        </div>
+    </div>
+
+    <!-- Right Panel: Audio Synthesis & Focus Timer -->
+    <div class="right-column-flex">
+        
+        <!-- Web Audio Synthesis Deck -->
+        <div class="glass-panel audio-synth-card">
+            <h3>Binaural Soundscape Synthesizer</h3>
+            <p class="small text-muted mb-4">Generated entirely in your browser using frequency synthesis. No heavy audio downloads.</p>
+            
+            <div class="synth-mixer">
+                <!-- Binaural Waves slider -->
+                <div class="mixer-channel">
+                    <div class="channel-info">
+                        <span>Binaural Meditation Waves (Theta 6Hz)</span>
+                        <strong id="binaural-vol-display">30%</strong>
+                    </div>
+                    <input type="range" id="vol-binaural" class="slider-channel" min="0" max="1" step="0.05" value="0.3">
+                </div>
+
+                <!-- Brownian noise slider -->
+                <div class="mixer-channel">
+                    <div class="channel-info">
+                        <span>Deep Brown Noise (Relaxing Static)</span>
+                        <strong id="brown-vol-display">20%</strong>
+                    </div>
+                    <input type="range" id="vol-brown" class="slider-channel" min="0" max="1" step="0.05" value="0.2">
+                </div>
+
+                <!-- Rainfall generator slider -->
+                <div class="mixer-channel">
+                    <div class="channel-info">
+                        <span>Rainfall Simulator (White Noise Synthesis)</span>
+                        <strong id="rain-vol-display">0%</strong>
+                    </div>
+                    <input type="range" id="vol-rain" class="slider-channel" min="0" max="1" step="0.05" value="0">
+                </div>
+            </div>
+
+            <div class="synth-controls mt-4">
+                <button id="btn-synth-toggle" class="btn btn-block btn-primary">Play Soundscape</button>
+            </div>
+        </div>
+
+        <!-- Focus Timer Card -->
+        <div class="glass-panel focus-timer-card">
+            <h3>Focus & Reflection Timer</h3>
+            <div class="timer-display-container">
+                <div id="focus-clock" class="focus-clock">10:00</div>
+            </div>
+            <div class="timer-controls">
+                <div class="timer-presets mb-3 text-center">
+                    <button class="btn btn-sm btn-glass active" data-time="600">10 Mins</button>
+                    <button class="btn btn-sm btn-glass" data-time="900">15 Mins</button>
+                    <button class="btn btn-sm btn-glass" data-time="1200">20 Mins</button>
+                </div>
+                <div class="row-flex">
+                    <button id="btn-timer-toggle" class="btn btn-primary flex-1 mr-2">Start Focus</button>
+                    <button id="btn-timer-reset" class="btn btn-glass">Reset</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'auralife/js/zen_zone.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'auralife/base.html' %}
+{% load static %}
+
+{% block title %}AuraLife – Emergency First-Aid Decision Assistant{% endblock %}
+
+{% block page_title %}Emergency First-Aid Assistant{% endblock %}
+{% block page_subtitle %}Instant, step-by-step decision support during critical scenarios (SDG 3 Target 3.6 & 3.d){% endblock %}
+
+{% block content %}
+<div class="glass-panel first-aid-container">
+    
+    <!-- Top Search & Intro -->
+    <div class="first-aid-header text-center mb-4">
+        <h3>Interactive Guidance Wizard</h3>
+        <p class="small text-muted mb-3">Choose a scenario below to start the step-by-step interactive decision wizard. Respond to questions to see proper emergency steps.</p>
+        
+        <div class="search-wrapper">
+            <input type="text" id="first-aid-search" placeholder="Search first aid topics (e.g. CPR, bleeding, choking)..." class="input-glass w-100">
+        </div>
+    </div>
+
+    <!-- Topic Badges Grid -->
+    <div id="topic-badges" class="topic-badges-grid mb-4">
+        <button class="topic-btn active" data-topic="cpr">
+            <span class="topic-icon">❤️</span>
+            <span class="topic-label">CPR Instruction</span>
+        </button>
+        <button class="topic-btn" data-topic="choking">
+            <span class="topic-icon">💨</span>
+            <span class="topic-label">Choking Help</span>
+        </button>
+        <button class="topic-btn" data-topic="bleeding">
+            <span class="topic-icon">🩸</span>
+            <span class="topic-label">Severe Bleeding</span>
+        </button>
+        <button class="topic-btn" data-topic="burns">
+            <span class="topic-icon">🔥</span>
+            <span class="topic-label">Burns & Scalds</span>
+        </button>
+        <button class="topic-btn" data-topic="heatstroke">
+            <span class="topic-icon">☀️</span>
+            <span class="topic-label">Heat Stroke</span>
+        </button>
+    </div>
+
+    <!-- Wizard Core Workspace -->
+    <div class="wizard-panel glass-panel">
+        <div id="wizard-step-card" class="wizard-step-card">
+            <!-- Dynamic steps rendered by first_aid.js -->
+            <div class="wizard-step-header">
+                <span class="step-badge">Question 1</span>
+                <h2 id="wizard-question" class="wizard-question-text">Is the patient conscious and breathing?</h2>
+            </div>
+            
+            <div id="wizard-options" class="wizard-options-grid mt-4">
+                <!-- Buttons dynamically loaded -->
+            </div>
+        </div>
+
+        <div id="wizard-result-card" class="wizard-result-card hidden">
+            <!-- Final Instruction output -->
+            <div class="result-header">
+                <span id="result-severity" class="severity-badge critical">Critical Guidance</span>
+                <h2 id="result-title" class="result-title-text">Perform CPR Immediately</h2>
+            </div>
+            
+            <div class="result-steps-container mt-4">
+                <ol id="result-steps-list" class="steps-ordered-list">
+                    <!-- Steps elements -->
+                </ol>
+            </div>
+
+            <div class="result-actions mt-4">
+                <button id="btn-restart-wizard" class="btn btn-primary">Restart Decision Wizard</button>
+                <a href="tel:911" class="btn btn-danger call-emergency-btn">📞 Call Emergency Services (911/112)</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Reference Database -->
+    <div class="quick-reference-section mt-5">
+        <h3>Primary First Aid Actions Reference</h3>
+        <div class="reference-grid mt-3">
+            <div class="ref-card glass-panel">
+                <div class="ref-title">
+                    <span>❤️</span>
+                    <h4>CPR (Adult)</h4>
+                </div>
+                <p class="small text-muted">Compress center of chest hard and fast at 100-120 beats per minute (to the beat of 'Stayin' Alive'). 30 compressions, then 2 rescue breaths.</p>
+            </div>
+            <div class="ref-card glass-panel">
+                <div class="ref-title">
+                    <span>💨</span>
+                    <h4>Heimlich Maneuver</h4>
+                </div>
+                <p class="small text-muted">Stand behind, wrap arms around waist, make a fist above navel, grasp fist, pull inward and upward quickly. Repeat until obstruction clears.</p>
+            </div>
+            <div class="ref-card glass-panel">
+                <div class="ref-title">
+                    <span>🩸</span>
+                    <h4>Pressure Bandage</h4>
+                </div>
+                <p class="small text-muted">Apply direct, firm pressure on the wound with clean gauze. Elevate limb above heart level. Secure dressing tightly but do not cut off circulation.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'auralife/js/first_aid.js' %}"></script>
+{% endblock %}

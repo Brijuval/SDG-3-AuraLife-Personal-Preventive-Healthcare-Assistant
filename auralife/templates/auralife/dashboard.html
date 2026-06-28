@@ -1,0 +1,284 @@
+{% extends 'auralife/base.html' %}
+{% load static %}
+
+{% block title %}AuraLife – Personal Preventive Health Dashboard{% endblock %}
+
+{% block page_title %}Health Dashboard{% endblock %}
+{% block page_subtitle %}Personal preventive analysis and daily wellness indicators{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    
+    <!-- Left Column: Primary Dashboard Stats -->
+    <div class="col-left">
+        
+        <!-- Score & Risk Summary Cards -->
+        <div class="row-flex">
+            <!-- Aura Score Widget -->
+            <div class="glass-panel score-card text-center flex-1">
+                <h3>Aura Health Score</h3>
+                <div class="score-container">
+                    <svg class="progress-ring" width="160" height="160">
+                        <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                        <circle id="score-ring" class="progress-ring-circle" stroke="var(--primary)" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"
+                                stroke-dasharray="440" stroke-dashoffset="{% widthratio 100 1 4.4 %}"/>
+                    </svg>
+                    <div class="score-display">
+                        <span id="score-number">{{ aura_score }}</span>
+                        <span class="score-total">/100</span>
+                    </div>
+                </div>
+                <p class="text-muted small">Updated dynamically based on today's logs</p>
+            </div>
+
+            <!-- Preventive Risk Level Assessor -->
+            <div class="glass-panel risk-card flex-1">
+                <h3>Preventive Risk Assessment</h3>
+                <div class="risk-level-display">
+                    <span id="risk-dot" class="pulse-dot {{ risk.color }}"></span>
+                    <span id="risk-text" class="risk-title {{ risk.color }}-text">{{ risk.level }}</span>
+                </div>
+                
+                <div class="risk-details">
+                    <strong>Habit Analysis:</strong>
+                    <ul id="risk-reasons" class="reasons-list">
+                        {% for reason in risk.reasons %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <div class="disclaimer-box small text-muted">
+                    ⚠️ <strong>Wellness Indicator:</strong> {{ risk.disclaimer }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Loggers Panels -->
+        <div class="glass-panel logger-card">
+            <h3>Record Vitals & Metrics</h3>
+            <div class="loggers-grid">
+                <!-- Log Mood -->
+                <div class="log-item">
+                    <div class="log-header">
+                        <span>Emotional Mood</span>
+                        <strong id="logged-mood-val">{{ today_metrics.mood|default:"0.0" }}/10</strong>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" id="mood-slider" min="1" max="10" step="1" value="7">
+                        <button id="btn-log-mood" class="btn btn-sm btn-primary">Log Mood</button>
+                    </div>
+                </div>
+
+                <!-- Log Hydration -->
+                <div class="log-item">
+                    <div class="log-header">
+                        <span>Hydration (Water)</span>
+                        <strong id="logged-water-val">{{ today_metrics.water|default:"0" }} ml</strong>
+                    </div>
+                    <div class="quick-buttons">
+                        <button class="btn btn-sm btn-glass log-water-btn" data-value="250">+250ml Glass</button>
+                        <button class="btn btn-sm btn-glass log-water-btn" data-value="500">+500ml Bottle</button>
+                        <button class="btn btn-sm btn-glass log-water-btn" data-value="1000">+1.0L Flask</button>
+                    </div>
+                </div>
+
+                <!-- Log Sleep -->
+                <div class="log-item">
+                    <div class="log-header">
+                        <span>Sleep Duration</span>
+                        <strong id="logged-sleep-val">{{ today_metrics.sleep|default:"0.0" }} hours</strong>
+                    </div>
+                    <div class="flex-input">
+                        <input type="number" id="sleep-input" min="0" max="24" step="0.5" placeholder="8.0" class="input-glass">
+                        <button id="btn-log-sleep" class="btn btn-sm btn-primary">Log Sleep</button>
+                    </div>
+                </div>
+
+                <!-- Log Activity -->
+                <div class="log-item">
+                    <div class="log-header">
+                        <span>Exercise & Activity</span>
+                        <strong id="logged-activity-val">{{ today_metrics.activity|default:"0" }} mins</strong>
+                    </div>
+                    <div class="flex-input">
+                        <input type="number" id="activity-input" min="0" max="300" step="5" placeholder="30" class="input-glass">
+                        <button id="btn-log-activity" class="btn btn-sm btn-primary">Log Mins</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Progress Analytics Charts -->
+        <div class="glass-panel analytics-card">
+            <div class="analytics-header">
+                <h3>Weekly Progress Trends</h3>
+                <div class="chart-tabs">
+                    <button class="chart-tab active" data-chart="mood">Mood</button>
+                    <button class="chart-tab" data-chart="water">Water</button>
+                    <button class="chart-tab" data-chart="sleep">Sleep</button>
+                    <button class="chart-tab" data-chart="activity">Activity</button>
+                </div>
+            </div>
+
+            <!-- Custom SVG Charts -->
+            <div class="charts-container">
+                <!-- Mood line graph -->
+                <div id="chart-mood" class="chart-wrapper active">
+                    <svg viewBox="0 0 600 200" class="svg-chart">
+                        <!-- Grid Lines -->
+                        <line x1="0" y1="20" x2="600" y2="20" stroke="rgba(255,255,255,0.05)" />
+                        <line x1="0" y1="110" x2="600" y2="110" stroke="rgba(255,255,255,0.05)" />
+                        <line x1="0" y1="200" x2="600" y2="200" stroke="rgba(255,255,255,0.05)" />
+                        
+                        <!-- Graph Path -->
+                        <path id="mood-path" d="{{ analytics.mood_svg_path }}" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" />
+                        
+                        <!-- Data points -->
+                        <g id="mood-dots">
+                            {% for pt in analytics.mood_points %}
+                            <circle cx="{{ pt.x }}" cy="{{ pt.y }}" r="6" fill="var(--primary)" stroke="var(--bg-card)" stroke-width="2" class="chart-point">
+                                <title>Mood: {{ pt.val }}</title>
+                            </circle>
+                            {% endfor %}
+                        </g>
+                    </svg>
+                    <!-- Labels -->
+                    <div class="chart-labels">
+                        {% for label in analytics.labels %}
+                            <span>{{ label }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Water bar graph -->
+                <div id="chart-water" class="chart-wrapper">
+                    <svg viewBox="0 0 600 150" class="svg-chart">
+                        <line x1="0" y1="0" x2="600" y2="0" stroke="rgba(255,255,255,0.05)" />
+                        <line x1="0" y1="75" x2="600" y2="75" stroke="rgba(255,255,255,0.05)" />
+                        <line x1="0" y1="150" x2="600" y2="150" stroke="rgba(255,255,255,0.05)" />
+                        <g id="water-bars-group">
+                            {% for bar in analytics.water_bars %}
+                            <rect x="{{ bar.x }}" y="{{ bar.y }}" width="30" height="{{ bar.height }}" rx="4" fill="var(--info)" class="chart-bar">
+                                <title>{{ bar.value }} ml</title>
+                            </rect>
+                            {% endfor %}
+                        </g>
+                    </svg>
+                    <div class="chart-labels">
+                        {% for label in analytics.labels %}
+                            <span>{{ label }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Sleep bar graph -->
+                <div id="chart-sleep" class="chart-wrapper">
+                    <svg viewBox="0 0 600 150" class="svg-chart">
+                        <line x1="0" y1="0" x2="600" y2="0" stroke="rgba(255,255,255,0.05)" />
+                        <line x1="0" y1="75" x2="600" y2="75" stroke="rgba(255,255,255,0.05)" />
+                        <line x1="0" y1="150" x2="600" y2="150" stroke="rgba(255,255,255,0.05)" />
+                        <g id="sleep-bars-group">
+                            {% for bar in analytics.sleep_bars %}
+                            <rect x="{{ bar.x }}" y="{{ bar.y }}" width="30" height="{{ bar.height }}" rx="4" fill="var(--secondary)" class="chart-bar">
+                                <title>{{ bar.value }} hrs</title>
+                            </rect>
+                            {% endfor %}
+                        </g>
+                    </svg>
+                    <div class="chart-labels">
+                        {% for label in analytics.labels %}
+                            <span>{{ label }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Activity bar graph -->
+                <div id="chart-activity" class="chart-wrapper">
+                    <svg viewBox="0 0 600 150" class="svg-chart">
+                        <line x1="0" y1="0" x2="600" y2="0" stroke="rgba(255,255,255,0.05)" />
+                        <line x1="0" y1="75" x2="600" y2="75" stroke="rgba(255,255,255,0.05)" />
+                        <line x1="0" y1="150" x2="600" y2="150" stroke="rgba(255,255,255,0.05)" />
+                        <g id="activity-bars-group">
+                            {% for bar in analytics.activity_bars %}
+                            <rect x="{{ bar.x }}" y="{{ bar.y }}" width="30" height="{{ bar.height }}" rx="4" fill="var(--warning)" class="chart-bar">
+                                <title>{{ bar.value }} mins</title>
+                            </rect>
+                            {% endfor %}
+                        </g>
+                    </svg>
+                    <div class="chart-labels">
+                        {% for label in analytics.labels %}
+                            <span>{{ label }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Right Column: Smart Insights & Journaling -->
+    <div class="col-right">
+        
+        <!-- Smart Wellness Insights Card -->
+        <div class="glass-panel insights-card-panel">
+            <h3>Smart Wellness Insights</h3>
+            <div id="insights-list" class="insights-list">
+                {% for insight in insights %}
+                    <div class="insight-item {{ insight.impact }}-impact">
+                        <div class="insight-icon">
+                            {% if insight.category == 'sleep' %}💤
+                            {% elif insight.category == 'water' %}💧
+                            {% elif insight.category == 'mood' %}🧠
+                            {% elif insight.category == 'activity' %}🏃
+                            {% else %}💡
+                            {% endif %}
+                        </div>
+                        <div class="insight-content">
+                            <h4 class="insight-title">{{ insight.title }}</h4>
+                            <p class="insight-desc">{{ insight.description }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Wellness Journal Section -->
+        <div class="glass-panel journal-card-panel">
+            <h3>Emotional Expression Journal</h3>
+            <p class="small text-muted mb-3">Reflective writing supports cortisol balance and mental well-being. Express your thoughts today.</p>
+            
+            <div class="journal-composer">
+                <textarea id="journal-input" rows="4" placeholder="Write today's reflections here... How do you feel?" class="input-glass w-100 mb-2"></textarea>
+                <div class="text-right">
+                    <button id="btn-save-journal" class="btn btn-primary">Save Reflection</button>
+                </div>
+            </div>
+
+            <div class="journal-history mt-4">
+                <h4>Recent Reflected Sentiments</h4>
+                <div id="journal-list" class="journal-list mt-2">
+                    {% for entry in journals %}
+                        <div class="journal-item">
+                            <div class="journal-meta">
+                                <span class="sentiment-badge {{ entry.sentiment_label }}">{{ entry.sentiment_label }}</span>
+                                <small class="text-muted">{{ entry.timestamp|date:"d M, H:i" }}</small>
+                            </div>
+                            <p class="journal-text">{{ entry.content }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted small empty-text">No reflections recorded yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'auralife/js/dashboard.js' %}"></script>
+{% endblock %}

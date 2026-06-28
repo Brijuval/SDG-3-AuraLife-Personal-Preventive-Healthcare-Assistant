@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AuraLife is a preventive health dashboard and stress tracker assisting UN Sustainable Development Goal 3 (Good Health and Well-being).">
+    <title>{% block title %}AuraLife – Preventive Health Assistant{% endblock %}</title>
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{% static 'auralife/css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="dark-theme">
+    <!-- Glassmorphic Dashboard Layout -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <div class="brand-icon">🌱</div>
+                <h1 class="brand-name">AuraLife</h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="{% url 'auralife:dashboard' %}" class="nav-item {% if request.resolver_match.view_name == 'auralife:dashboard' %}active{% endif %}">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+                <a href="{% url 'auralife:zen_zone' %}" class="nav-item {% if request.resolver_match.view_name == 'auralife:zen_zone' %}active{% endif %}">
+                    <span class="nav-icon">🧘</span>
+                    <span class="nav-label">Zen Zone</span>
+                </a>
+                <a href="{% url 'auralife:first_aid' %}" class="nav-item {% if request.resolver_match.view_name == 'auralife:first_aid' %}active{% endif %}">
+                    <span class="nav-icon">🚑</span>
+                    <span class="nav-label">First Aid</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="btn btn-icon theme-btn" aria-label="Toggle Light/Dark Theme">
+                    <span class="theme-icon">☀️</span>
+                    <span class="theme-label">Light Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="header-bar glass-panel">
+                <div class="header-title-section">
+                    <h2 class="page-title">{% block page_title %}Overview{% endblock %}</h2>
+                    <p class="page-subtitle">{% block page_subtitle %}Preventive health analytics & diagnostics{% endblock %}</p>
+                </div>
+                <div class="header-actions">
+                    <span class="sdg-badge">SDG 3 Aligned</span>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Theme Switcher script -->
+    <script>
+        const body = document.body;
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = themeToggleBtn.querySelector('.theme-icon');
+        const themeLabel = themeToggleBtn.querySelector('.theme-label');
+
+        // Check user preferences
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            body.classList.remove('dark-theme');
+            body.classList.add('light-theme');
+            themeIcon.textContent = '🌙';
+            themeLabel.textContent = 'Dark Mode';
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            if (body.classList.contains('dark-theme')) {
+                body.classList.remove('dark-theme');
+                body.classList.add('light-theme');
+                themeIcon.textContent = '🌙';
+                themeLabel.textContent = 'Dark Mode';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.remove('light-theme');
+                body.classList.add('dark-theme');
+                themeIcon.textContent = '☀️';
+                themeLabel.textContent = 'Light Mode';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
